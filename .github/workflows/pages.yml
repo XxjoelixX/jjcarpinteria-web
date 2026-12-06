@@ -1,0 +1,87 @@
+name: Publicar web
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Descargar la web
+        run: |
+          mkdir -p site
+          echo -n "jjcarpinteria.es" > site/CNAME
+          touch site/.nojekyll
+          for f in \
+            'aviso-legal.html' \
+            'cookies.html' \
+            'index.html' \
+            'legal.css' \
+            'privacidad.html' \
+            'fonts/jost-latin-ext.woff2' \
+            'fonts/jost-latin.woff2' \
+            'img/favicon.png' \
+            'img/logo-mark.png' \
+            'img/logo.png' \
+            'img/obra/esc-bebedor.jpg' \
+            'img/obra/esc-caballo.jpg' \
+            'img/obra/esc-caballos.jpg' \
+            'img/obra/esc-delfines.jpg' \
+            'img/obra/esc-manos.jpg' \
+            'img/obra/esc-pirata.jpg' \
+            'img/obra/esc-rosa.jpg' \
+            'img/obra/esc-torso.jpg' \
+            'img/obra/g00.jpg' \
+            'img/obra/g07.jpg' \
+            'img/obra/g08.jpg' \
+            'img/obra/g09.jpg' \
+            'img/obra/g10.jpg' \
+            'img/obra/g12.jpg' \
+            'img/obra/g18.jpg' \
+            'img/obra/g23.jpg' \
+            'img/obra/g26.jpg' \
+            'img/obra/g30.jpg' \
+            'img/obra/g42.jpg' \
+            'img/obra/g44.jpg' \
+            'img/obra/g45.jpg' \
+            'img/obra/g47.jpg' \
+            'img/obra/g48.jpg' \
+            'img/obra/g64.jpg' \
+            'img/obra/g68.jpg' \
+            'img/obra/g91.jpg' \
+            'img/obra/mob-armario-clasico.jpg' \
+            'img/obra/mob-armario-pared.jpg' \
+            'img/obra/mob-armario-plafones.jpg' \
+            'img/obra/mob-bano.jpg' \
+            'img/obra/p01.jpg' \
+            'img/obra/proj-tabla-arbol.jpg' \
+            'img/obra/proj-tablero-ajedrez.jpg' \
+            'img/obra/stand-estanterias.jpg' \
+            'img/obra/stand-final.jpg' \
+            'img/obra/stand-letras.jpg' \
+            'img/obra/stand2-final.jpg' \
+            'img/obra/stand2-pasillo.jpg' \
+            'img/obra/stand2-taller.jpg' \
+            'img/obra/stand3-vigo-expositores.jpg' \
+            'img/obra/stand3-vigo-mostrador.jpg' \
+            'img/obra/stand4-madrid-bar.jpg' \
+            'img/obra/stand4-madrid-exterior.jpg' \
+          ; do
+            mkdir -p "site/$(dirname "$f")"
+            curl -fsSL --retry 3 "https://carpinteria-artesanal-jj.pages.dev/$f" -o "site/$f"
+          done
+          ls -R site | head -n 80
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
