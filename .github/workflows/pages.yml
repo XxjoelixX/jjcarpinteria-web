@@ -1,0 +1,36 @@
+name: Publicar web
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Descargar la web desde Cloudflare Pages
+        run: |
+          BASE=https://carpinteria-artesanal-jj.pages.dev
+          mkdir -p site
+          echo -n "jjcarpinteria.es" > site/CNAME
+          touch site/.nojekyll
+          curl -fsSL --retry 3 "$BASE/files.txt" -o files.txt
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            mkdir -p "site/$(dirname "$f")"
+            curl -fsSL --retry 3 "$BASE/$f" -o "site/$f"
+          done < files.txt
+          ls -R site | head -n 100
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
